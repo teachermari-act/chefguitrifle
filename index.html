@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chef Guilherme's Kitchen Mission! 🎄🍨</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: radial-gradient(circle at top, #14532d 0%, #052e16 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            user-select: none;
+        }
+        h1, h2, h3, .font-display {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        /* Custom Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes pulse-fast {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+        }
+        .animate-pulse-fast {
+            animation: pulse-fast 1.2s ease-in-out infinite;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-6px) rotate(-2deg); }
+            40%, 80% { transform: translateX(6px) rotate(2deg); }
+        }
+        .animate-shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            80% { transform: scale(1.05); opacity: 1; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        .animate-pop {
+            animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes snowFall {
+            0% { transform: translateY(-10px) rotate(0deg); opacity: 0; }
+            20% { opacity: 1; }
+            100% { transform: translateY(220px) rotate(360deg); opacity: 0; }
+        }
+        .snow-particle {
+            animation: snowFall 2s linear infinite;
+        }
+
+        /* Tactile 3D Game Buttons */
+        .btn-game {
+            transition: all 0.12s ease;
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.25);
+        }
+        .btn-game:active {
+            transform: translateY(4px);
+            box-shadow: 0 1px 0 rgba(0, 0, 0, 0.25);
+        }
+
+        /* Glass Cup Styling for Stage 3 */
+        .trifle-cup {
+            background: linear-gradient(135deg, rgba(255,255,255,0.45) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.35) 100%);
+            border: 4px solid rgba(255, 255, 255, 0.75);
+            border-top: none;
+            border-radius: 0 0 36px 36px;
+            box-shadow: inset 0 -10px 20px rgba(255,255,255,0.3), 0 15px 30px rgba(0,0,0,0.35);
+            backdrop-filter: blur(4px);
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #eab308; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col items-center justify-between p-3 sm:p-5">
+
+    <!-- Top Navigation / HUD Bar -->
+    <header class="w-full max-w-4xl bg-white/95 backdrop-blur-md rounded-2xl shadow-xl border-2 border-amber-400 px-4 py-3 flex flex-wrap items-center justify-between gap-2 z-20">
+        <div class="flex items-center gap-2.5">
+            <span class="text-2xl sm:text-3xl">👨‍🍳</span>
+            <div>
+                <h1 class="font-display text-base sm:text-xl font-bold text-green-900 leading-tight">Chef Guilherme's Mission</h1>
+                <p class="text-xs font-semibold text-red-600">Christmas Trifle in a Cup 🎄</p>
+            </div>
+        </div>
+
+        <!-- Score & Streak Badges -->
+        <div class="flex items-center gap-2 sm:gap-3">
+            <!-- Bilingual Helper Toggle -->
+            <button id="pt-toggle-btn" onclick="togglePortuguese()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 transition cursor-pointer" title="Toggle Portuguese Hints">
+                <span>🇧🇷</span>
+                <span id="pt-toggle-text">Dicas PT: ON</span>
+            </button>
+
+            <!-- Vocab Cheat Sheet Button -->
+            <button onclick="openVocabModal()" class="flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-sky-100 hover:bg-sky-200 text-sky-900 border border-sky-300 transition cursor-pointer">
+                <span>📖</span>
+                <span class="hidden sm:inline">Vocab</span>
+            </button>
+
+            <!-- Sound Toggle -->
+            <button id="sound-btn" onclick="toggleSound()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 transition cursor-pointer" aria-label="Toggle Sound">
+                🔊
+            </button>
+
+            <!-- Points Counter -->
+            <div class="bg-green-900 text-amber-300 px-3.5 py-1.5 rounded-xl font-display font-bold text-sm sm:text-base flex items-center gap-1.5 shadow-inner">
+                <span>⭐</span>
+                <span id="score-display">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Game Container -->
+    <main id="game-container" class="w-full max-w-4xl my-4 flex-grow flex flex-col justify-center">
+        
+        <!-- ==================== SCREEN 0: WELCOME SCREEN ==================== -->
+        <section id="screen-welcome" class="bg-white/95 rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center animate-pop">
+            <div class="inline-block bg-red-100 text-red-700 font-bold text-xs sm:text-sm px-4 py-1.5 rounded-full mb-3 border border-red-200">
+                🎅 PRE-CLASS WARM-UP CHALLENGE
+            </div>
+            
+            <div class="text-6xl sm:text-7xl mb-3 animate-float">🍨🎄🍓</div>
+            
+            <h2 class="font-display text-3xl sm:text-5xl font-bold text-green-900 mb-3">
+                Welcome, <span class="text-red-600 underline decoration-amber-400">Chef Guilherme</span>!
+            </h2>
+            
+            <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-2 font-medium">
+                Before we go to the real kitchen, complete <strong>3 mini-missions</strong> to master all the <strong>ingredients</strong> and <strong>cooking verbs</strong> for our <em>Christmas Trifle in a Cup</em>!
+            </p>
+            <p class="pt-hint text-sm text-amber-700 font-semibold mb-6">
+                (Antes de ir para a cozinha de verdade, complete 3 mini-missões para dominar os ingredientes e verbos em inglês!)
+            </p>
+
+            <!-- Mission Preview Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-8 text-left">
+                <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4">
+                    <div class="text-2xl mb-1">🔍 Mission 1</div>
+                    <h3 class="font-display font-bold text-green-900">Mystery Ingredients</h3>
+                    <p class="text-xs text-slate-600">Identify all 6 recipe ingredients from clues.</p>
+                </div>
+                <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4">
+                    <div class="text-2xl mb-1">⚡ Mission 2</div>
+                    <h3 class="font-display font-bold text-red-900">Action Verbs Lab</h3>
+                    <p class="text-xs text-slate-600">Crush, slice, cut & mix with your hands!</p>
+                </div>
+                <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-4">
+                    <div class="text-2xl mb-1">🏆 Mission 3</div>
+                    <h3 class="font-display font-bold text-amber-900">Build the Trifle</h3>
+                    <p class="text-xs text-slate-600">Layer, spoon, decorate & sprinkle snow!</p>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="openVocabModal()" class="btn-game w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-600 text-white font-display font-bold text-lg cursor-pointer">
+                    📖 Study Words First
+                </button>
+                <button onclick="startStage1()" class="btn-game w-full sm:w-auto px-8 py-4 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-display font-bold text-xl flex items-center justify-center gap-2 cursor-pointer animate-pulse-fast">
+                    <span>Start Kitchen Mission!</span>
+                    <span>🚀</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 1: STAGE 1 - MYSTERY INGREDIENTS ==================== -->
+        <section id="screen-stage1" class="hidden bg-white/95 rounded-3xl shadow-2xl border-4 border-green-500 p-5 sm:p-8 animate-pop">
+            <!-- Stage Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-slate-100">
+                <div>
+                    <span class="bg-green-100 text-green-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Mission 1 of 3 • Ingredients</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-green-900 mt-1">Mystery Kitchen Box 📦</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm font-bold text-slate-500">Ingredient</span>
+                    <div class="font-display text-xl font-bold text-green-700"><span id="s1-progress">1</span> / 6</div>
+                </div>
+            </div>
+
+            <!-- Clue Card -->
+            <div class="bg-gradient-to-r from-amber-50 to-yellow-50 border-2 border-amber-300 rounded-2xl p-5 mb-6 text-center shadow-sm">
+                <div class="text-xs font-extrabold text-amber-700 uppercase tracking-wider mb-1">🕵️‍♂️ Chef Clue:</div>
+                <p id="s1-clue-en" class="font-display text-xl sm:text-2xl font-bold text-slate-800 mb-1">
+                    "I am red, sweet, and I look like Santa's hat!"
+                </p>
+                <p id="s1-clue-pt" class="pt-hint text-sm font-semibold text-amber-800">
+                    "Eu sou vermelho, doce e pareço o gorro do Papai Noel!"
+                </p>
+            </div>
+
+            <!-- Feedback Banner -->
+            <div id="s1-feedback" class="hidden mb-4 p-3 rounded-xl text-center font-bold text-base"></div>
+
+            <!-- 6 Ingredient Choices Grid -->
+            <div id="s1-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4">
+                <!-- Populated by JS -->
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 2: STAGE 2 - INTERACTIVE ACTION VERBS ==================== -->
+        <section id="screen-stage2" class="hidden bg-white/95 rounded-3xl shadow-2xl border-4 border-red-500 p-5 sm:p-8 animate-pop">
+            <!-- Stage Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-slate-100">
+                <div>
+                    <span class="bg-red-100 text-red-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Mission 2 of 3 • Prep Verbs</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-red-700 mt-1">Action Verbs Lab ⚡</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm font-bold text-slate-500">Action</span>
+                    <div class="font-display text-xl font-bold text-red-600"><span id="s2-progress">1</span> / 4</div>
+                </div>
+            </div>
+
+            <!-- Current Verb Instruction -->
+            <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 mb-5 text-center shadow-lg">
+                <div class="inline-block bg-amber-400 text-slate-900 font-display font-extrabold text-sm sm:text-base px-4 py-1 rounded-full mb-2 uppercase tracking-wide" id="s2-verb-badge">
+                    VERB: TO CRUSH
+                </div>
+                <h3 id="s2-instruction-en" class="font-display text-xl sm:text-2xl font-bold text-white">
+                    Crush the cookies into small pieces!
+                </h3>
+                <p id="s2-instruction-pt" class="pt-hint text-sm text-amber-300 font-semibold mt-1">
+                    Triture os biscoitos em pedaços pequenos! (Clique rápido nos biscoitos!)
+                </p>
+            </div>
+
+            <!-- Interactive Workbench Area -->
+            <div id="s2-workbench" class="bg-amber-50 border-2 border-dashed border-amber-400 rounded-2xl p-6 min-h-[250px] flex flex-col items-center justify-center relative overflow-hidden">
+                <!-- Dynamic Mini-Game Content Injected by JS -->
+            </div>
+
+            <!-- Action Progress Bar -->
+            <div class="mt-5">
+                <div class="flex justify-between text-xs font-bold text-slate-600 mb-1">
+                    <span id="s2-action-hint">Tap the food to perform the verb!</span>
+                    <span id="s2-meter-text">0%</span>
+                </div>
+                <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden border border-slate-300">
+                    <div id="s2-meter-bar" class="bg-gradient-to-r from-green-500 to-emerald-400 h-full transition-all duration-150" style="width: 0%"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 3: STAGE 3 - BUILD THE CHRISTMAS TRIFLE ==================== -->
+        <section id="screen-stage3" class="hidden bg-white/95 rounded-3xl shadow-2xl border-4 border-amber-400 p-5 sm:p-8 animate-pop">
+            <!-- Stage Header -->
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b-2 border-slate-100">
+                <div>
+                    <span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-3 py-1 rounded-full uppercase">Mission 3 of 3 • Final Assembly</span>
+                    <h2 class="font-display text-2xl sm:text-3xl font-bold text-green-900 mt-1">Build the Christmas Trifle! 🍨</h2>
+                </div>
+                <div class="text-right">
+                    <span class="text-sm font-bold text-slate-500">Step</span>
+                    <div class="font-display text-xl font-bold text-amber-600"><span id="s3-step-num">1</span> / 5</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+                <!-- Left: Visual Clear Cup Preview -->
+                <div class="bg-gradient-to-b from-sky-100 to-green-100 rounded-3xl p-6 flex flex-col items-center justify-end min-h-[320px] relative border-2 border-green-200 overflow-hidden">
+                    <div class="absolute top-3 left-3 bg-white/80 backdrop-blur px-3 py-1 rounded-full text-xs font-bold text-green-900">
+                        🥤 Clear Glass Cup
+                    </div>
+
+                    <!-- Snow Animation Container (Visible on Step 5) -->
+                    <div id="cup-snow-overlay" class="hidden absolute inset-0 pointer-events-none z-20"></div>
+
+                    <!-- Top Decoration (Santa Hat Strawberry & Kiwi) -->
+                    <div id="cup-top-decor" class="h-14 flex items-end justify-center gap-1 z-10 mb-[-6px] transition-all duration-300 opacity-0 scale-50">
+                        <span class="text-2xl">🥝</span>
+                        <div class="relative flex flex-col items-center">
+                            <span class="w-3 h-3 bg-white rounded-full shadow -mb-1.5 z-10 border border-slate-200"></span>
+                            <span class="text-4xl">🍓</span>
+                        </div>
+                        <span class="text-2xl">🥝</span>
+                    </div>
+
+                    <!-- The Clear Trifle Cup -->
+                    <div class="trifle-cup w-44 sm:w-52 h-52 flex flex-col-reverse p-2 gap-1 relative overflow-hidden">
+                        <!-- Layer 1: Crushed Cookies Base -->
+                        <div id="layer-1" class="hidden w-full h-9 bg-amber-600 rounded-b-2xl flex items-center justify-center text-xs font-bold text-amber-100 tracking-widest shadow-inner animate-pop">
+                            🍪 CRUSHED COOKIES 🍪
+                        </div>
+                        <!-- Layer 2: Spooned White Cream -->
+                        <div id="layer-2" class="hidden w-full h-9 bg-yellow-50 border border-amber-200 rounded-lg flex items-center justify-center text-xs font-bold text-slate-600 shadow-inner animate-pop">
+                            🥄 WHITE CREAM 🥄
+                        </div>
+                        <!-- Layer 3: Sliced Strawberries -->
+                        <div id="layer-3" class="hidden w-full h-9 bg-red-500 rounded-lg flex items-center justify-center text-xs font-bold text-white shadow-inner animate-pop">
+                            🍓 SLICED STRAWBERRIES 🍓
+                        </div>
+                        <!-- Layer 4: More Cookies & Cream -->
+                        <div id="layer-4" class="hidden w-full h-11 bg-gradient-to-t from-amber-600 via-amber-500 to-yellow-50 rounded-t-lg flex items-center justify-center text-[11px] font-bold text-slate-800 shadow-inner animate-pop">
+                            🍪 + 🥄 TOP LAYERS
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Verb Command Challenge -->
+                <div class="flex flex-col justify-between">
+                    <div class="bg-green-900 text-white rounded-2xl p-5 mb-4 shadow-lg">
+                        <div class="text-xs font-bold text-amber-300 uppercase mb-1" id="s3-step-label">STEP 1: MAKE THE BASE</div>
+                        <p id="s3-prompt-en" class="font-display text-xl sm:text-2xl font-bold leading-snug">
+                            "Let's <span class="text-amber-300 underline">______</span> red, white, and green! Put the crushed cookies at the bottom."
+                        </p>
+                        <p id="s3-prompt-pt" class="pt-hint text-sm text-green-200 mt-2">
+                            "Vamos fazer camadas vermelha, branca e verde! Coloque os biscoitos triturados no fundo."
+                        </p>
+                    </div>
+
+                    <p class="text-sm font-bold text-slate-600 mb-2">Choose the correct cooking verb:</p>
+                    
+                    <div id="s3-options" class="grid grid-cols-1 gap-3">
+                        <!-- Verb buttons populated by JS -->
+                    </div>
+
+                    <div id="s3-feedback" class="hidden mt-3 p-3 rounded-xl text-center font-bold text-sm"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== SCREEN 4: VICTORY & CHEF CERTIFICATE ==================== -->
+        <section id="screen-victory" class="hidden bg-white/95 rounded-3xl shadow-2xl border-4 border-amber-400 p-6 sm:p-10 text-center animate-pop relative overflow-hidden">
+            <div class="text-6xl sm:text-7xl mb-2 animate-bounce">🏆👨‍🍳🎄</div>
+            
+            <div class="inline-block bg-green-100 text-green-800 font-extrabold text-xs sm:text-sm px-4 py-1 rounded-full mb-2 border border-green-300">
+                MISSION ACCOMPLISHED!
+            </div>
+
+            <h2 class="font-display text-3xl sm:text-5xl font-bold text-green-900 mb-2">
+                Master Junior Chef <span class="text-red-600">Guilherme</span>!
+            </h2>
+
+            <p class="text-slate-600 text-base sm:text-lg max-w-xl mx-auto mb-5">
+                Awesome job! You unlocked all <strong>6 ingredients</strong> and <strong>8 cooking verbs</strong>. You are 100% ready for our cooking class!
+            </p>
+
+            <!-- Final Score Badge -->
+            <div class="inline-flex items-center gap-3 bg-gradient-to-r from-amber-400 to-yellow-300 text-slate-900 px-6 py-3 rounded-2xl font-display font-bold text-2xl shadow-md mb-6 border-2 border-amber-500">
+                <span>⭐ Final Score:</span>
+                <span id="final-score">0</span>
+                <span>pts</span>
+            </div>
+
+            <!-- Mastered Vocabulary Recap -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-left max-w-3xl mx-auto mb-8">
+                <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4">
+                    <h3 class="font-display font-bold text-green-900 text-lg mb-2 flex items-center gap-2">
+                        <span>🍓</span> 6 Ingredients Mastered
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🍪 Cookies / Panettone</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🥛 Greek Yogurt / Cream</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🍯 Honey / Sugar</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🍓 Strawberries</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🥝 Kiwi</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-green-200 text-green-800">🥥 Shredded Coconut</span>
+                    </div>
+                </div>
+
+                <div class="bg-red-50 border-2 border-red-200 rounded-2xl p-4">
+                    <h3 class="font-display font-bold text-red-900 text-lg mb-2 flex items-center gap-2">
+                        <span>⚡</span> 8 Cooking Verbs Mastered
+                    </h3>
+                    <div class="flex flex-wrap gap-1.5 text-xs font-bold">
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To crush</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To slice</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To cut / chop</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To mix</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To layer</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To spoon</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To decorate</span>
+                        <span class="bg-white px-2.5 py-1 rounded-lg border border-red-200 text-red-800">To sprinkle</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <button onclick="resetGame()" class="btn-game px-6 py-3.5 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-display font-bold text-lg cursor-pointer">
+                    🔄 Play Again
+                </button>
+                <div class="bg-red-600 text-white px-6 py-3.5 rounded-2xl font-display font-bold text-lg shadow-md">
+                    🎥 Tell your teacher: "I'm ready to cook!"
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="text-center text-green-200/80 text-xs py-2">
+        Christmas Trifle in a Cup • English Cooking Class Warm-Up for Guilherme 🎄
+    </footer>
+
+    <!-- ==================== VOCABULARY CHEAT SHEET MODAL ==================== -->
+    <div id="vocab-modal" class="hidden fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6 border-4 border-amber-400 shadow-2xl animate-pop">
+            <div class="flex items-center justify-between border-b-2 border-slate-100 pb-3 mb-4">
+                <h2 class="font-display text-2xl font-bold text-green-900">📖 Kitchen Vocabulary Guide</h2>
+                <button onclick="closeVocabModal()" class="w-9 h-9 rounded-full bg-red-100 hover:bg-red-200 text-red-700 font-bold text-lg cursor-pointer">✕</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Ingredients List -->
+                <div>
+                    <h3 class="font-display font-bold text-lg text-green-800 mb-2 bg-green-50 px-3 py-1.5 rounded-xl">🥗 Ingredients (Ingredientes)</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🍪 <strong>Cookies</strong> (or panettone)</span> <span class="text-slate-500">Biscoitos / Panetone</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🥛 <strong>Greek yogurt</strong> / Whipped cream</span> <span class="text-slate-500">Iogurte grego / Chantilly</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🍯 <strong>Honey</strong> (or sugar)</span> <span class="text-slate-500">Mel / Açúcar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🍓 <strong>Strawberries</strong></span> <span class="text-slate-500">Morangos</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🥝 <strong>Kiwi</strong></span> <span class="text-slate-500">Kiwi</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🥥 <strong>Shredded coconut</strong></span> <span class="text-slate-500">Coco ralado</span></li>
+                    </ul>
+                </div>
+
+                <!-- Cooking Verbs List -->
+                <div>
+                    <h3 class="font-display font-bold text-lg text-red-800 mb-2 bg-red-50 px-3 py-1.5 rounded-xl">👨‍🍳 Cooking Verbs (Verbos)</h3>
+                    <ul class="space-y-2 text-sm">
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>💥 <strong>To crush</strong></span> <span class="text-slate-500">Triturar / Amassar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🔪 <strong>To slice</strong></span> <span class="text-slate-500">Fatiar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🟩 <strong>To cut / chop</strong></span> <span class="text-slate-500">Cortar / Picar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🥣 <strong>To mix</strong></span> <span class="text-slate-500">Misturar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>📚 <strong>To layer</strong></span> <span class="text-slate-500">Fazer camadas</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🥄 <strong>To spoon</strong></span> <span class="text-slate-500">Colocar com colher</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>🎅 <strong>To decorate</strong></span> <span class="text-slate-500">Decorar</span></li>
+                        <li class="p-2 bg-slate-50 rounded-xl flex justify-between"><span>❄️ <strong>To sprinkle</strong></span> <span class="text-slate-500">Polvilhar</span></li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="mt-6 text-center">
+                <button onclick="closeVocabModal()" class="btn-game px-8 py-3 rounded-2xl bg-green-700 hover:bg-green-800 text-white font-display font-bold text-lg cursor-pointer">
+                    Got it! Back to Game 👍
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== JAVASCRIPT GAME LOGIC ==================== -->
+    <script>
+        // --- SOUND EFFECTS ENGINE (Web Audio API - No external audio files needed) ---
+        let soundEnabled = true;
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type = 'sine', duration = 0.15, vol = 0.15) {
+            if (!soundEnabled) return;
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        }
+
+        function sfxSuccess() {
+            playTone(523.25, 'triangle', 0.12, 0.2); // C5
+            setTimeout(() => playTone(659.25, 'triangle', 0.12, 0.2), 90); // E5
+            setTimeout(() => playTone(783.99, 'triangle', 0.22, 0.2), 180); // G5
+        }
+
+        function sfxError() {
+            playTone(220, 'sawtooth', 0.18, 0.15);
+            setTimeout(() => playTone(180, 'sawtooth', 0.22, 0.15), 120);
+        }
+
+        function sfxAction() {
+            playTone(350 + Math.random() * 200, 'sine', 0.08, 0.15);
+        }
+
+        function sfxVictory() {
+            const notes = [523.25, 659.25, 783.99, 1046.50];
+            notes.forEach((n, i) => {
+                setTimeout(() => playTone(n, 'triangle', 0.25, 0.2), i * 130);
+            });
+        }
+
+        function toggleSound() {
+            soundEnabled = !soundEnabled;
+            document.getElementById('sound-btn').textContent = soundEnabled ? '🔊' : '🔇';
+        }
+
+        // --- BILINGUAL HELPER TOGGLE ---
+        let showPortuguese = true;
+        function togglePortuguese() {
+            showPortuguese = !showPortuguese;
+            const btnText = document.getElementById('pt-toggle-text');
+            btnText.textContent = showPortuguese ? 'Dicas PT: ON' : 'Dicas PT: OFF';
+            document.querySelectorAll('.pt-hint').forEach(el => {
+                el.style.display = showPortuguese ? 'block' : 'none';
+            });
+        }
+
+        function openVocabModal() {
+            document.getElementById('vocab-modal').classList.remove('hidden');
+        }
+        function closeVocabModal() {
+            document.getElementById('vocab-modal').classList.add('hidden');
+        }
+
+        // --- GAME STATE ---
+        let score = 0;
+        function addScore(pts) {
+            score += pts;
+            document.getElementById('score-display').textContent = score;
+        }
+
+        function showScreen(screenId) {
+            ['screen-welcome', 'screen-stage1', 'screen-stage2', 'screen-stage3', 'screen-victory'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            if (!showPortuguese) {
+                document.querySelectorAll('.pt-hint').forEach(el => el.style.display = 'none');
+            }
+        }
+
+        // =========================================================================
+        // STAGE 1: MYSTERY INGREDIENTS (All 6 Ingredients)
+        // =========================================================================
+        const ingredientsData = [
+            {
+                id: 'strawberries',
+                name: 'Strawberries',
+                pt: 'Morangos',
+                emoji: '🍓',
+                clueEn: '"I am red, sweet, and I look like Santa\'s hat!"',
+                cluePt: '"Eu sou vermelho, doce e pareço o gorro do Papai Noel!"'
+            },
+            {
+                id: 'cookies',
+                name: 'Cookies',
+                pt: 'Biscoitos / Panetone',
+                emoji: '🍪',
+                clueEn: '"Crush me into small pieces to make the crunchy base of the cup!"',
+                cluePt: '"Triture-me em pedaços pequenos para fazer a base crocante do copo!"'
+            },
+            {
+                id: 'yogurt',
+                name: 'Greek Yogurt',
+                pt: 'Iogurte Grego / Chantilly',
+                emoji: '🥛',
+                clueEn: '"I am white and creamy! Mix me with honey (or use whipped cream)."',
+                cluePt: '"Eu sou branco e cremoso! Misture-me com mel (ou use chantilly)."'
+            },
+            {
+                id: 'honey',
+                name: 'Honey',
+                pt: 'Mel (ou Açúcar)',
+                emoji: '🍯',
+                clueEn: '"Bees make me! Add 1 teaspoon of me to make plain yogurt sweet."',
+                cluePt: '"As abelhas me fazem! Adicione 1 colher de chá para adoçar o iogurte."'
+            },
+            {
+                id: 'kiwi',
+                name: 'Kiwi',
+                pt: 'Kiwi',
+                emoji: '🥝',
+                clueEn: '"I am brown outside, bright green inside, and you cut me into tiny cubes!"',
+                cluePt: '"Sou marrom por fora, verde por dentro, e você me corta em cubinhos!"'
+            },
+            {
+                id: 'coconut',
+                name: 'Shredded Coconut',
+                pt: 'Coco Ralado',
+                emoji: '🥥',
+                clueEn: '"I am white and fluffy! Sprinkle me on top to make it look like snow!"',
+                cluePt: '"Eu sou branquinho! Polvilhe-me no topo para parecer neve!"'
+            }
+        ];
+
+        let s1Order = [];
+        let s1Index = 0;
+        let s1Locked = false;
+
+        function startStage1() {
+            sfxSuccess();
+            s1Order = [...ingredientsData].sort(() => Math.random() - 0.5);
+            s1Index = 0;
+            showScreen('screen-stage1');
+            renderStage1Question();
+        }
+
+        function renderStage1Question() {
+            s1Locked = false;
+            const current = s1Order[s1Index];
+            document.getElementById('s1-progress').textContent = s1Index + 1;
+            document.getElementById('s1-clue-en').textContent = current.clueEn;
+            document.getElementById('s1-clue-pt').textContent = current.cluePt;
+            
+            const fb = document.getElementById('s1-feedback');
+            fb.classList.add('hidden');
+
+            const grid = document.getElementById('s1-grid');
+            grid.innerHTML = '';
+
+            ingredientsData.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-game bg-white hover:bg-green-50 border-2 border-slate-200 hover:border-green-400 rounded-2xl p-4 flex flex-col items-center justify-center text-center cursor-pointer transition';
+                btn.innerHTML = `
+                    <span class="text-4xl sm:text-5xl mb-2">${item.emoji}</span>
+                    <span class="font-display font-bold text-base sm:text-lg text-slate-800">${item.name}</span>
+                    <span class="pt-hint text-xs text-slate-500 font-semibold">${item.pt}</span>
+                `;
+                if (!showPortuguese) btn.querySelector('.pt-hint').style.display = 'none';
+
+                btn.onclick = () => handleStage1Guess(item, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function handleStage1Guess(selected, btnEl) {
+            if (s1Locked) return;
+            const target = s1Order[s1Index];
+            const fb = document.getElementById('s1-feedback');
+
+            if (selected.id === target.id) {
+                s1Locked = true;
+                sfxSuccess();
+                addScore(100);
+                btnEl.classList.remove('border-slate-200', 'bg-white');
+                btnEl.classList.add('border-green-600', 'bg-green-100');
+                
+                fb.textContent = `🎉 Awesome! That's ${target.name}! (+100 pts)`;
+                fb.className = 'mb-4 p-3 rounded-xl text-center font-bold text-base bg-green-100 text-green-800 border border-green-300 animate-pop';
+                fb.classList.remove('hidden');
+
+                setTimeout(() => {
+                    s1Index++;
+                    if (s1Index < s1Order.length) {
+                        renderStage1Question();
+                    } else {
+                        startStage2();
+                    }
+                }, 1100);
+            } else {
+                sfxError();
+                btnEl.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
+                setTimeout(() => btnEl.classList.remove('animate-shake'), 450);
+
+                fb.textContent = `❌ Oops! Not ${selected.name}. Read the clue again!`;
+                fb.className = 'mb-4 p-3 rounded-xl text-center font-bold text-base bg-red-100 text-red-800 border border-red-300';
+                fb.classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // STAGE 2: ACTION VERBS LAB (Crush, Slice, Cut/Chop, Mix)
+        // =========================================================================
+        const stage2Tasks = [
+            {
+                verb: 'TO CRUSH (Triturar / Amassar)',
+                en: 'Crush the cookies into small pieces!',
+                pt: 'Triture os biscoitos em pedaços pequenos!',
+                hint: 'Tap/Click rapidly on the cookies to crush them! (6 taps)',
+                tapsNeeded: 6,
+                initialEmoji: '🍪🍪🍪',
+                midEmoji: '🍪💥🍪',
+                doneEmoji: ' crumbs! ✨🥣'
+            },
+            {
+                verb: 'TO SLICE (Fatiar)',
+                en: 'Slice the strawberries carefully!',
+                pt: 'Fatie os morangos com cuidado!',
+                hint: 'Tap/Click the strawberries to slice them! (5 slices)',
+                tapsNeeded: 5,
+                initialEmoji: '🍓🍓🍓',
+                midEmoji: '🔪🍓🍓',
+                doneEmoji: '🍓🔪 Sliced!'
+            },
+            {
+                verb: 'TO CUT / CHOP (Cortar / Picar)',
+                en: 'Cut the kiwi into tiny green cubes!',
+                pt: 'Corte o kiwi em cubinhos verdes!',
+                hint: 'Tap/Click the kiwi to chop into green cubes! (5 chops)',
+                tapsNeeded: 5,
+                initialEmoji: '🥝🥝',
+                midEmoji: '🔪🥝',
+                doneEmoji: '🟩🟩 Tiny Cubes!'
+            },
+            {
+                verb: 'TO MIX (Misturar)',
+                en: 'Mix the Greek yogurt and honey together!',
+                pt: 'Misture o iogurte grego e o mel!',
+                hint: 'Tap/Click the bowl to stir and mix! (6 stirs)',
+                tapsNeeded: 6,
+                initialEmoji: '🥛 + 🍯',
+                midEmoji: '🥣🥄💫',
+                doneEmoji: '🍨 Sweet Cream!'
+            }
+        ];
+
+        let s2Index = 0;
+        let s2Taps = 0;
+
+        function startStage2() {
+            s2Index = 0;
+            showScreen('screen-stage2');
+            renderStage2Task();
+        }
+
+        function renderStage2Task() {
+            const task = stage2Tasks[s2Index];
+            s2Taps = 0;
+
+            document.getElementById('s2-progress').textContent = s2Index + 1;
+            document.getElementById('s2-verb-badge').textContent = `VERB: ${task.verb}`;
+            document.getElementById('s2-instruction-en').textContent = task.en;
+            document.getElementById('s2-instruction-pt').textContent = task.pt;
+            document.getElementById('s2-action-hint').textContent = task.hint;
+            document.getElementById('s2-meter-bar').style.width = '0%';
+            document.getElementById('s2-meter-text').textContent = '0%';
+
+            const wb = document.getElementById('s2-workbench');
+            wb.innerHTML = `
+                <button id="s2-action-btn" class="btn-game bg-white border-4 border-amber-400 rounded-3xl px-8 py-6 shadow-xl flex flex-col items-center justify-center cursor-pointer active:scale-95 transition">
+                    <span id="s2-emoji-display" class="text-6xl sm:text-7xl mb-3 select-none">${task.initialEmoji}</span>
+                    <span class="bg-red-600 text-white font-display font-bold px-5 py-2 rounded-full text-base sm:text-lg shadow">
+                        👆 TAP HERE!
+                    </span>
+                </button>
+            `;
+
+            document.getElementById('s2-action-btn').onclick = handleStage2Tap;
+        }
+
+        function handleStage2Tap() {
+            const task = stage2Tasks[s2Index];
+            if (s2Taps >= task.tapsNeeded) return;
+
+            s2Taps++;
+            sfxAction();
+
+            const pct = Math.round((s2Taps / task.tapsNeeded) * 100);
+            document.getElementById('s2-meter-bar').style.width = `${pct}%`;
+            document.getElementById('s2-meter-text').textContent = `${pct}%`;
+
+            const emojiEl = document.getElementById('s2-emoji-display');
+            const btnEl = document.getElementById('s2-action-btn');
+
+            btnEl.classList.add('animate-shake');
+            setTimeout(() => btnEl.classList.remove('animate-shake'), 200);
+
+            if (s2Taps < task.tapsNeeded) {
+                emojiEl.textContent = s2Taps % 2 === 1 ? task.midEmoji : task.initialEmoji;
+            } else {
+                // Completed this verb!
+                sfxSuccess();
+                addScore(125);
+                emojiEl.textContent = task.doneEmoji;
+                btnEl.classList.remove('border-amber-400');
+                btnEl.classList.add('border-green-500', 'bg-green-50');
+                btnEl.querySelector('span:last-child').textContent = '✅ DONE! (+125 pts)';
+                btnEl.querySelector('span:last-child').className = 'bg-green-600 text-white font-display font-bold px-5 py-2 rounded-full text-base sm:text-lg';
+
+                setTimeout(() => {
+                    s2Index++;
+                    if (s2Index < stage2Tasks.length) {
+                        renderStage2Task();
+                    } else {
+                        startStage3();
+                    }
+                }, 1000);
+            }
+        }
+
+        // =========================================================================
+        // STAGE 3: BUILD THE TRIFLE (Layer, Spoon, Decorate, Sprinkle)
+        // =========================================================================
+        const stage3Steps = [
+            {
+                label: 'STEP 1: START THE TRIFLE',
+                promptEn: '"Let\'s ______ red, white, and green! Put the crushed cookies at the bottom of the cup."',
+                promptPt: '"Vamos fazer camadas vermelha, branca e verde! Coloque os biscoitos no fundo do copo."',
+                correct: 'To layer',
+                options: [
+                    { verb: 'To layer', pt: 'Fazer camadas', icon: '📚' },
+                    { verb: 'To sprinkle', pt: 'Polvilhar', icon: '❄️' },
+                    { verb: 'To slice', pt: 'Fatiar', icon: '🔪' }
+                ],
+                onSuccess: () => {
+                    document.getElementById('layer-1').classList.remove('hidden');
+                }
+            },
+            {
+                label: 'STEP 2: ADD THE CREAM',
+                promptEn: '"Now, ______ the white Greek yogurt cream over the crushed cookies!"',
+                promptPt: '"Agora, coloque com a colher o creme branco sobre os biscoitos triturados!"',
+                correct: 'To spoon',
+                options: [
+                    { verb: 'To crush', pt: 'Triturar', icon: '💥' },
+                    { verb: 'To spoon', pt: 'Colocar com colher', icon: '🥄' },
+                    { verb: 'To cut', pt: 'Cortar', icon: '🟩' }
+                ],
+                onSuccess: () => {
+                    document.getElementById('layer-2').classList.remove('hidden');
+                }
+            },
+            {
+                label: 'STEP 3: RED & REPEAT LAYERS',
+                promptEn: '"Add sliced strawberries and ______ the remaining cookies and cream on top!"',
+                promptPt: '"Adicione os morangos fatiados e faça camadas com o resto dos biscoitos e creme!"',
+                correct: 'To layer',
+                options: [
+                    { verb: 'To mix', pt: 'Misturar', icon: '🥣' },
+                    { verb: 'To layer', pt: 'Fazer camadas', icon: '📚' },
+                    { verb: 'To chop', pt: 'Picar', icon: '🔪' }
+                ],
+                onSuccess: () => {
+                    document.getElementById('layer-3').classList.remove('hidden');
+                    setTimeout(() => document.getElementById('layer-4').classList.remove('hidden'), 250);
+                }
+            },
+            {
+                label: 'STEP 4: SANTA\'S HAT TOPPING',
+                promptEn: '"______ the top with green kiwi cubes and a whole strawberry for Santa\'s hat!"',
+                promptPt: '"Decore o topo com cubinhos verdes de kiwi e um morango inteiro para o gorro do Papai Noel!"',
+                correct: 'To decorate',
+                options: [
+                    { verb: 'To decorate', pt: 'Decorar', icon: '🎅' },
+                    { verb: 'To crush', pt: 'Triturar', icon: '💥' },
+                    { verb: 'To mix', pt: 'Misturar', icon: '🥣' }
+                ],
+                onSuccess: () => {
+                    const decor = document.getElementById('cup-top-decor');
+                    decor.classList.remove('opacity-0', 'scale-50');
+                    decor.classList.add('opacity-100', 'scale-100');
+                }
+            },
+            {
+                label: 'STEP 5: CHRISTMAS MAGIC!',
+                promptEn: '"Finally, ______ shredded coconut on top to make it snow!"',
+                promptPt: '"Por fim, polvilhe coco ralado no topo para fazer nevar!"',
+                correct: 'To sprinkle',
+                options: [
+                    { verb: 'To slice', pt: 'Fatiar', icon: '🔪' },
+                    { verb: 'To spoon', pt: 'Colocar com colher', icon: '🥄' },
+                    { verb: 'To sprinkle', pt: 'Polvilhar', icon: '❄️' }
+                ],
+                onSuccess: () => {
+                    const snowBox = document.getElementById('cup-snow-overlay');
+                    snowBox.classList.remove('hidden');
+                    for (let i = 0; i < 18; i++) {
+                        const flake = document.createElement('span');
+                        flake.textContent = '❄️';
+                        flake.className = 'snow-particle absolute text-sm';
+                        flake.style.left = `${Math.random() * 90 + 5}%`;
+                        flake.style.animationDelay = `${Math.random() * 1.5}s`;
+                        snowBox.appendChild(flake);
+                    }
+                }
+            }
+        ];
+
+        let s3Index = 0;
+        let s3Locked = false;
+
+        function startStage3() {
+            s3Index = 0;
+            showScreen('screen-stage3');
+            renderStage3Step();
+        }
+
+        function renderStage3Step() {
+            s3Locked = false;
+            const step = stage3Steps[s3Index];
+            document.getElementById('s3-step-num').textContent = s3Index + 1;
+            document.getElementById('s3-step-label').textContent = step.label;
+            document.getElementById('s3-prompt-en').innerHTML = step.promptEn.replace('______', '<span class="text-amber-300 underline">______</span>');
+            document.getElementById('s3-prompt-pt').textContent = step.promptPt;
+
+            const fb = document.getElementById('s3-feedback');
+            fb.classList.add('hidden');
+
+            const optsDiv = document.getElementById('s3-options');
+            optsDiv.innerHTML = '';
+
+            step.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-game w-full bg-white hover:bg-amber-50 border-2 border-slate-300 hover:border-amber-400 rounded-2xl px-5 py-3.5 flex items-center justify-between text-left cursor-pointer transition';
+                btn.innerHTML = `
+                    <div class="flex items-center gap-3">
+                        <span class="text-2xl">${opt.icon}</span>
+                        <span class="font-display font-bold text-lg text-slate-800">${opt.verb}</span>
+                    </div>
+                    <span class="pt-hint text-xs font-bold text-slate-500 bg-slate-100 px-2.5 py-1 rounded-lg">${opt.pt}</span>
+                `;
+                if (!showPortuguese) btn.querySelector('.pt-hint').style.display = 'none';
+
+                btn.onclick = () => handleStage3Choice(opt, btn);
+                optsDiv.appendChild(btn);
+            });
+        }
+
+        function handleStage3Choice(selected, btnEl) {
+            if (s3Locked) return;
+            const step = stage3Steps[s3Index];
+            const fb = document.getElementById('s3-feedback');
+
+            if (selected.verb === step.correct) {
+                s3Locked = true;
+                sfxSuccess();
+                addScore(150);
+                step.onSuccess();
+
+                btnEl.classList.remove('border-slate-300', 'bg-white');
+                btnEl.classList.add('border-green-600', 'bg-green-100');
+
+                fb.textContent = `🌟 Perfect, Chef! "${selected.verb}"! (+150 pts)`;
+                fb.className = 'mt-3 p-3 rounded-xl text-center font-bold text-sm bg-green-100 text-green-800 border border-green-300 animate-pop';
+                fb.classList.remove('hidden');
+
+                setTimeout(() => {
+                    s3Index++;
+                    if (s3Index < stage3Steps.length) {
+                        renderStage3Step();
+                    } else {
+                        showVictory();
+                    }
+                }, 1300);
+            } else {
+                sfxError();
+                btnEl.classList.add('animate-shake', 'border-red-500', 'bg-red-50');
+                setTimeout(() => btnEl.classList.remove('animate-shake'), 450);
+
+                fb.textContent = `❌ Not "${selected.verb}"! Check the step hint and try again!`;
+                fb.className = 'mt-3 p-3 rounded-xl text-center font-bold text-sm bg-red-100 text-red-800 border border-red-300';
+                fb.classList.remove('hidden');
+            }
+        }
+
+        // =========================================================================
+        // VICTORY & RESET
+        // =========================================================================
+        function showVictory() {
+            sfxVictory();
+            document.getElementById('final-score').textContent = score;
+            showScreen('screen-victory');
+        }
+
+        function resetGame() {
+            score = 0;
+            document.getElementById('score-display').textContent = '0';
+            
+            // Reset Cup Visuals
+            ['layer-1', 'layer-2', 'layer-3', 'layer-4'].forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            const decor = document.getElementById('cup-top-decor');
+            decor.classList.add('opacity-0', 'scale-50');
+            decor.classList.remove('opacity-100', 'scale-100');
+            
+            const snowBox = document.getElementById('cup-snow-overlay');
+            snowBox.innerHTML = '';
+            snowBox.classList.add('hidden');
+
+            showScreen('screen-welcome');
+        }
+    </script>
+</body>
+</html>
